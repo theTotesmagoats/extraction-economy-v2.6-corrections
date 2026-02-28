@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EXTRACTION ECONOMY v2.6 - ATLAS Integration Corrected</title>
+<style>
+    :root {
+        --win-bg: #c0c0c0; --win-high: #ffffff; --win-shadow: #808080;
+        --win-deep: #000000; --win-blue: linear-gradient(90deg, #000080, #1084d0);
+    }
+    body { background-color: #008080; font-family: 'Tahoma', sans-serif; margin: 10px; font-size: 11px; }
+    .window { background: var(--win-bg); box-shadow: inset 1px 1px var(--win-high), inset -1px -1px var(--win-shadow), 1px 1px 0px 1px var(--win-deep); padding: 2px; margin-bottom: 8px; }
+    .title-bar { background: var(--win-blue); height: 18px; padding: 2px 3px; display: flex; justify-content: space-between; align-items: center; color: white; font-weight: bold; }
+    .content-area { padding: 6px; }
+    .inset-panel { box-shadow: inset 1px 1px var(--win-shadow), inset -1px -1px var(--win-high); padding: 6px; background: #dfdfdf; }
+    
+    .protocol-label { position: relative; cursor: help; border-bottom: 1px dotted #333; display: block; padding: 2px; }
+    .protocol-label:hover::after {
+        content: attr(data-tip); position: absolute; left: 20px; top: 20px; width: 220px; 
+        background: #ffffe1; border: 1px solid #000; padding: 5px; z-index: 100; font-weight: normal;
+    }
+
+    .led-container { height: 14px; background: #000; border: 1px solid var(--win-shadow); position: relative; overflow: hidden; }
+    .led-fill { height: 100%; transition: width 0.4s ease; }
+    
+    button { background: var(--win-bg); border: 1px solid var(--win-deep); box-shadow: inset 1px 1px var(--win-high), inset -1px -1px var(--win-shadow); padding: 4px; cursor: pointer; font-size: 10px; width: 100%; margin-top: 2px; }
+    button:active { box-shadow: inset -1px -1px var(--win-high), inset 1px 1px var(--win-shadow); }
+    button:disabled { color: #777; cursor: not-allowed; }
+
+    canvas { background: #000; width: 100%; height: 80px; image-rendering: pixelated; border: 1px solid var(--win-shadow); }
+    #event_log { height: 60px; overflow-y: scroll; background: #fff; font-family: 'Courier New'; font-size: 10px; padding: 2px; border: 1px solid var(--win-shadow); }
+    .scorecard { font-weight: bold; color: #000080; font-size: 11px; }
+    .legacy-list { font-size: 9px; list-style: none; padding: 0; margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 9px; }
+    th, td { padding: 2px; text-align: left; border-bottom: 1px solid #ccc; }
+    
+    .sanctions-warning {
+        background: #8b0000; color: white; text-align: center; padding: 3px; font-weight: bold; display: none; margin-bottom: 5px; border: 1px solid #000;
+    }
+</style>
+</head>
+<body>
+
+<div class="window" style="max-width: 1250px; margin: 0 auto;">
+    <div class="title-bar"><span>EXTRACTION_ECONOMY_CORE_v2.6_ATLAS_CORRECTED</span><span>[X]</span></div>
+    
+    <div id="sanctions_warning" class="sanctions-warning">
+        ⚠️ SANCTIONS ACTIVE: Protocol Yields Reduced by 40%
+    </div>
+    
+    <div class="content-area">
+        <div style="display: grid; grid-template-columns: 250px 1fr 320px; gap: 8px;">
+            
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+                <div class="window"><div class="title-bar">RESERVES</div><div class="content-area"><div id="p_disp" style="font-size:18px; font-weight:bold;">$0</div></div></div>
+                <div class="window"><div class="title-bar">GDP_REMAINING</div><div class="content-area">
+                    <div id="g_disp" style="font-size:12px;">100%</div>
+                    <div class="led-container"><div id="g_bar" class="led-fill" style="width:100%; background:#00ff00;"></div></div>
+                </div></div>
+                <div class="window" style="background:#d4d0c8;">
+                    <div class="title-bar" style="background:#404040;">SCORECARD</div>
+                    <div class="content-area scorecard">
+                        Extracted: $<span id="s_ext">0</span><br>
+                        Lobbying: $<span id="s_lob">0</span><br>
+                        Efficiency: <span id="s_eff">0</span>%
+                    </div>
+                </div>
+                <div class="window"><div class="title-bar" style="background:#000080;">DYNASTY_LEGACY</div><div class="content-area inset-panel">
+                    <ul id="legacy_list" class="legacy-list"><li>No records found.</li></ul>
+                </div></div>
+            </div>
+
+            <div>
+                <div class="window"><div class="title-bar">EXTRACTION_PROTOCOLS</div><div class="content-area inset-panel">
+                    <label class="protocol-label" data-tip="Dynamic Pricing: Uses AI to charge the maximum possible for each user based on urgency. (+150 yield, +3.3% awareness)"><input type="checkbox" id="t_pd"> Dynamic Pricing [Yield: High]</label>
+                    <label class="protocol-label" data-tip="Subscription Retention: Complex UI designed to frustrate cancellation attempts. (+100 yield, +2.2% awareness)"><input type="checkbox" id="t_st"> Sub Retention [Yield: Med]</label>
+                    <label class="protocol-label" data-tip="Junk Fees: Hidden costs added late in the checkout flow. (+50 yield, +1.1% awareness)"><input type="checkbox" id="t_hf"> Junk Fees [Yield: Low]</label>
+                    <label class="protocol-label" data-tip="Data Brokering: Liquidating user behavioral telemetry for capital. (+200 yield, +4.4% awareness)"><input type="checkbox" id="t_db"> Data Brokering [Yield: Max]</label>
+                </div></div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                    <div class="window"><div class="title-bar">INFLUENCE</div><div class="content-area">
+                        <button onclick="manage('lobby')" id="btn_lobby" style="margin-bottom:3px;">LOBBYING ($10k)</button>
+                        <button onclick="manage('phil')" id="btn_phil" style="margin-top:2px;">PHILANTHROPY ($5k)</button>
+                    </div></div>
+                    <div class="window"><div class="title-bar">SYSTEM_CLOCK</div><div class="content-area">
+                        <button onclick="next_q()" style="height:45px; font-weight:bold; background:#c0f0c0;">PROCESS Q[<span id="q_disp">1</span>]</button>
+                    </div></div>
+                </div>
+                
+                <div class="window"><div class="title-bar">AWARENESS_EXPOSURE</div><div class="content-area">
+                    <div id="a_disp" style="font-size:12px;">0%</div>
+                    <div class="led-container"><div id="a_bar" class="led-fill" style="width:0%; background:#ff0000;"></div></div>
+                </div></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:5px;">
+                <div class="window"><div class="title-bar">PROFIT_TRENDS</div><div class="content-area"><canvas id="perf_canvas"></canvas></div></div>
+                <div class="window"><div class="title-bar">INTERNAL_COMMS</div><div class="content-area"><div id="event_log"></div></div></div>
+            </div>
+        </div>
+
+        <div class="window">
+            <div class="title-bar" style="background: #404040;">TARGET_REGISTRY</div>
+            <div class="content-area inset-panel" style="max-height: 150px; overflow-y: auto;">
+                <table><thead><tr><th>ID</th><th>VULN</th><th>AWARE</th></tr></thead><tbody id="family_table"></tbody></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; align-items:center; justify-content:center;">
+    <div class="window" style="width:450px;"><div class="title-bar"><span id="m_title">ALERT</span></div><div class="content-area" id="m_body"></div><button onclick="close_modal()">CLOSE</button></div>
+</div>
+
+<div id="game_over_modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:2000; align-items:center; justify-content:center;">
+    <div class="window" style="width:450px;"><div class="title-bar"><span id="go_title">GAME OVER</span></div><div class="content-area" id="go_body"></div><br><button onclick="reset_game()" style="width:100%;">RESTART_SIMULATION</button></div>
+</div>
+
+<script>
+let state = {
+    q: 1, profit: 15000, gdp: 100, aware: 0, ext: 0, lob: 0, over: false, modal_active: false,
+    history: {p: [15000], g: [100]},
+    fams: [],
+    milestones: [
+        {t: 25, text: "LEAK: 'Dynamic Pricing' algorithms leaked to social media. Trust dropping.", triggered: false},
+        {t: 50, text: "HEARING: Senate Judiciary Committee opens probe into extraction practices.", triggered: false},
+        {t: 75, text: "SANCTIONS: Forced transparency laws reduce protocol yield by 40%.", triggered: false}
+    ],
+    counsel_memos: [
+        {
+            id: "c_db_risk",
+            condition: (protocols) => protocols.t_db && state.lob < 10000,
+            text: "LEGAL: Unshielded telemetry liquidation exposes us to FTC Section 5. Recommend immediate $10k lobbying allocation. The yield justifies the risk, provided we buy legislative gridlock.",
+            triggered: false
+        },
+        {
+            id: "c_hf_ftc",
+            condition: (protocols) => protocols.t_hf,
+            text: "COMPLIANCE: CFPB is tracking 'Junk Fees'. Ensure final checkout disclosures remain in 6pt font, low contrast. Current yield outpaces the maximum statutory fine, making this a profitable baseline risk.",
+            triggered: false
+        },
+        {
+            id: "c_st_risk",
+            condition: (protocols) => protocols.t_st,
+            text: "RISK: Regulators are targeting dark pattern cancellation friction. Maintain current UI obfuscation. If fined, projected retention revenue still exceeds the penalty by a factor of 4.1.",
+            triggered: false
+        },
+        {
+            id: "c_aware_danger",
+            condition: (protocols) => state.aware > 45 && state.lob === 0,
+            text: "URGENT: Public awareness is nearing 50% and PAC contributions are $0. We are operating without political capture. Fund Philanthropy for optics or Lobbying for gridlock immediately to prevent host intervention.",
+            triggered: false
+        }
+    ]
+};
+
+function init() {
+    state.fams = [];
+    for(let i=0; i<15; i++) state.fams.push({ id:i, v:1 + Math.random(), a:0 });
+    
+    const c = document.getElementById('perf_canvas');
+    resizeCanvas(c);
+    
+    window.addEventListener('resize', function() {
+        resizeCanvas(document.getElementById('perf_canvas'));
+    });
+    
+    load_legacy();
+    update_ui();
+}
+
+function resizeCanvas(canvas) {
+    if (!canvas) return;
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+    render_graph();
+}
+
+function load_legacy() {
+    const list = document.getElementById('legacy_list');
+    let records = [];
+    try {
+        records = JSON.parse(localStorage.getItem('extractions_legacy') || "[]");
+    } catch (e) {
+        console.error("Local storage corrupted. Resetting.");
+        localStorage.removeItem('extractions_legacy');
+    }
+    
+    if(!Array.isArray(records) || records.length === 0) return;
+    list.innerHTML = records.map(r => `<li>$${Math.round(r.ext).toLocaleString()} | Eff: ${r.eff}% | Q:${r.q}</li>`).join('');
+}
+
+function save_legacy() {
+    let eff = state.ext > 0 ? Math.max(0, Math.round((1 - (state.lob / (state.ext + state.lob))) * 100)) : 0;
+    let records = [];
+    try {
+        records = JSON.parse(localStorage.getItem('extractions_legacy') || "[]");
+        if (!Array.isArray(records)) records = [];
+    } catch (e) {
+        records = [];
+    }
+    
+    records.push({ ext: state.ext, eff: eff, q: state.q });
+    records.sort((a,b) => b.ext - a.ext);
+    
+    try {
+        localStorage.setItem('extractions_legacy', JSON.stringify(records.slice(0,5)));
+    } catch (e) {
+        console.error("Failed to save legacy data.");
+    }
+}
+
+function manage(type) {
+    if(state.over || state.modal_active) return;
+
+    if(type==='lobby') {
+        if(state.profit >= 10000) {
+            state.profit -= 10000; 
+            state.lob += 10000;
+            
+            state.aware = Math.max(0, state.aware - 10);
+            state.fams.forEach(f => f.a = Math.max(0, f.a - 10));
+            
+            state.milestones.forEach(m => {
+                if(state.aware < m.t) m.triggered = false;
+            });
+            
+            log("LOBBYING: Policy capture initiated. Awareness suppressed.");
+        } else {
+            log("LOBBY_FAILED: Insufficient funds ($10k required).");
+        }
+    } else if(type==='phil') {
+        if(state.profit >= 5000) {
+            state.profit -= 5000; 
+            state.lob += 5000;
+            
+            state.aware = Math.max(0, state.aware - 15);
+            state.fams.forEach(f => f.a = Math.max(0, f.a - 15));
+            
+            state.milestones.forEach(m => {
+                if(state.aware < m.t) m.triggered = false;
+            });
+            
+            log("PHILANTHROPY: Strategic PR campaign launched.");
+        } else {
+            log("PHIL_FAILED: Insufficient funds ($5k required).");
+        }
+    }
+    update_ui();
+}
+
+function next_q() {
+    if(state.over || state.modal_active) return;
+    
+    let rate = 0;
+    if(document.getElementById('t_pd').checked) rate += 150;
+    if(document.getElementById('t_st').checked) rate += 100;
+    if(document.getElementById('t_hf').checked) rate += 50;
+    if(document.getElementById('t_db').checked) rate += 200;
+
+    let penalty = state.aware > 75 ? 0.6 : 1;
+    
+    const sanctions_milestone = state.milestones.find(m => m.t === 75 && m.triggered);
+    if(sanctions_milestone) {
+        penalty *= 0.6;
+    }
+    
+    let q_ext = 0;
+    state.fams.forEach(f => {
+        let amt = (rate * f.v) * penalty;
+        q_ext += amt;
+        
+        let awareness_increase = rate / 45;
+        if(document.getElementById('t_pd').checked) awareness_increase += 0.1;
+        f.a = Math.min(100, f.a + awareness_increase);
+    });
+
+    state.profit += q_ext; 
+    state.ext += q_ext;
+    
+    state.gdp = Math.max(0, state.gdp - (q_ext/4200));
+    
+    const avg_aware = state.fams.reduce((a,b)=>a+b.a,0)/state.fams.length;
+    state.aware = Math.round(avg_aware);
+    
+    state.history.p.push(state.profit); 
+    state.history.g.push(state.gdp);
+
+    // Check for memos BEFORE updating UI (so checkbox states are current)
+    check_counsel();
+    
+    update_ui();
+    log(`Q${state.q}: +$${Math.round(q_ext)} extracted.`);
+    
+    if(state.gdp < 20) {
+        end("HOST_DEAD", "The host economy has collapsed.");
+        return;
+    } else if(state.aware >= 95) {
+        end("REVOLT", "Public outrage forced system shutdown.");
+        return;
+    }
+    
+    check_m(); 
+    state.q++;
+}
+
+function check_m() {
+    const new_triggers = [];
+    
+    state.milestones.forEach(m => {
+        if(state.aware >= m.t && !m.triggered) {
+            m.triggered = true;
+            new_triggers.push(m.text);
+        }
+    });
+    
+    if(new_triggers.length > 0) {
+        state.modal_active = true;
+        document.getElementById('m_title').innerText = "ALERT: Milestone Reached";
+        document.getElementById('m_body').innerHTML = new_triggers.map(t => `<p style="margin:8px 0;">● ${t}</p>`).join('');
+        document.getElementById('modal').style.display = 'flex';
+    }
+}
+
+function check_counsel() {
+    // Cache checkbox states BEFORE update_ui runs
+    const protocols = {
+        t_pd: document.getElementById('t_pd') ? document.getElementById('t_pd').checked : false,
+        t_st: document.getElementById('t_st') ? document.getElementById('t_st').checked : false,
+        t_hf: document.getElementById('t_hf') ? document.getElementById('t_hf').checked : false,
+        t_db: document.getElementById('t_db') ? document.getElementById('t_db').checked : false
+    };
+    
+    let new_memos = [];
+    
+    state.counsel_memos.forEach(memo => {
+        if(!memo.triggered && memo.condition(protocols)) {
+            memo.triggered = true;
+            new_memos.push({
+                text: memo.text,
+                id: memo.id
+            });
+        }
+    });
+    
+    if(new_memos.length > 0) {
+        state.modal_active = true;
+        document.getElementById('m_title').innerText = "IN-HOUSE COUNSEL ADVISORY";
+        
+        let memo_html = new_memos.map(m => `
+            <div style="border-left: 3px solid #000080; padding-left: 8px; margin-bottom: 10px; font-family: 'Courier New', monospace; background: #f0f0f0;">
+                <strong>CLASSIFICATION: INTERNAL PRIVILEGED</strong><br>
+                ${m.text}
+            </div>
+        `).join('');
+        
+        document.getElementById('m_body').innerHTML = memo_html;
+        document.getElementById('modal').style.display = 'flex';
+        
+        new_memos.forEach(m => log(`COUNSEL_MEMO_FILED: [${m.id}]`));
+    }
+}
+
+function close_modal() {
+    state.modal_active = false;
+    document.getElementById('modal').style.display = 'none';
+}
+
+function update_ui() {
+    const sanctions_milestone = state.milestones.find(m => m.t === 75 && m.triggered);
+    document.getElementById('sanctions_warning').style.display = sanctions_milestone ? 'block' : 'none';
+    
+    document.getElementById('p_disp').innerText = "$"+Math.round(state.profit).toLocaleString();
+    document.getElementById('g_disp').innerText = state.gdp.toFixed(1)+"%";
+    document.getElementById('a_disp').innerText = Math.round(state.aware) + "%";
+    document.getElementById('q_disp').innerText = state.q;
+    
+    document.getElementById('g_bar').style.width = state.gdp+"%";
+    const awareness_display = Math.min(100, Math.max(0, state.aware));
+    document.getElementById('a_bar').style.width = awareness_display+"%";
+    
+    document.getElementById('s_ext').innerText = Math.round(state.ext).toLocaleString();
+    document.getElementById('s_lob').innerText = state.lob.toLocaleString();
+    
+    let eff = state.ext > 0 ? (1 - (state.lob / (state.ext + state.lob))) * 100 : 0;
+    document.getElementById('s_eff').innerText = Math.max(0, Math.round(eff));
+    
+    document.getElementById('btn_lobby').disabled = state.profit < 10000 || state.over;
+    document.getElementById('btn_phil').disabled = state.profit < 5000 || state.over;
+    
+    const table = document.getElementById('family_table');
+    let tableHTML = "";
+    state.fams.forEach(f => { 
+        const color = f.a > 60 ? '#f00' : (f.a > 30 ? '#900' : '#000');
+        tableHTML += `<tr><td>${f.id}</td><td style="color:${color}">${f.v.toFixed(2)}x</td><td style="color:${color}">${Math.round(f.a)}%</td></tr>`;
+    });
+    table.innerHTML = tableHTML;
+    
+    render_graph();
+}
+
+function render_graph() {
+    const c = document.getElementById('perf_canvas'); 
+    if (!c || !c.getContext) return;
+    
+    const ctx = c.getContext('2d');
+    ctx.fillStyle="#000"; ctx.fillRect(0,0,c.width,c.height);
+    
+    const max_points = 40;
+    const data_p = state.history.p.slice(-max_points);
+    const data_g = state.history.g.slice(-max_points);
+    
+    const num_points = Math.max(1, data_p.length - 1);
+    const step = c.width / num_points; 
+    
+    const max_p = Math.max(...data_p, 50000);
+
+    ctx.strokeStyle="#0f0"; 
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    data_p.forEach((v,i) => { 
+        let x = i * step; 
+        let y = c.height - (v/max_p * (c.height-10)); 
+        if(i===0)ctx.moveTo(x,y);
+        else ctx.lineTo(x,y); 
+    });
+    ctx.stroke();
+    
+    ctx.strokeStyle="#f00"; 
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    data_g.forEach((v,i) => { 
+        let x = i * step; 
+        let y = c.height - (v/100 * (c.height-10)); 
+        if(i===0)ctx.moveTo(x,y);
+        else ctx.lineTo(x,y); 
+    });
+    ctx.stroke();
+    
+    ctx.fillStyle="#fff";
+    ctx.font="9px Tahoma";
+    ctx.fillText("Profit", 5, 12);
+    ctx.fillText("GDP", 5, 24);
+}
+
+function log(m) { 
+    const l = document.getElementById('event_log'); 
+    l.innerHTML = `<div>> ${m}</div>` + l.innerHTML; 
+}
+
+function end(t, m) { 
+    state.over = true;
+    update_ui(); 
+    save_legacy();
+    
+    let stats_html = "<p><strong>Final Profit:</strong> $" + Math.round(state.profit).toLocaleString() + "</p>";
+    stats_html += "<p><strong>Total Extracted:</strong> $" + Math.round(state.ext).toLocaleString() + "</p>";
+    stats_html += "<p><strong>Lobbying Spent:</strong> $" + state.lob.toLocaleString() + "</p>";
+    
+    let eff = state.ext > 0 ? (1 - (state.lob / (state.ext + state.lob))) * 100 : 0;
+    stats_html += "<p><strong>Efficiency:</strong> " + Math.max(0, Math.round(eff)) + "%</p>";
+    
+    stats_html += "<p><strong>Quarters:</strong> " + state.q + "</p>";
+    stats_html += "<p><strong>Final GDP:</strong> " + state.gdp.toFixed(1) + "%</p>";
+    
+    document.getElementById('go_title').innerText = t;
+    document.getElementById('go_body').innerHTML = `<div style="font-size:14px;">${m}</div><br>` + stats_html;
+    
+    document.getElementById('game_over_modal').style.display = 'flex';
+}
+
+function reset_game() { 
+    location.reload(); 
+}
+
+init();
+</script>
+</body>
+</html>
