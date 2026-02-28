@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>EXTRACTION ECONOMY v2.6 - ATLAS Integration Corrected</title>
+<title>EXTRACTION ECONOMY v2.7 - ATLAS Integration Corrected</title>
 <style>
     :root {
         --win-bg: #c0c0c0; --win-high: #ffffff; --win-shadow: #808080;
@@ -42,7 +42,7 @@
 <body>
 
 <div class="window" style="max-width: 1250px; margin: 0 auto;">
-    <div class="title-bar"><span>EXTRACTION_ECONOMY_CORE_v2.6_ATLAS_CORRECTED</span><span>[X]</span></div>
+    <div class="title-bar"><span>EXTRACTION_ECONOMY_CORE_v2.7_ATLAS_CORRECTED</span><span>[X]</span></div>
     
     <div id="sanctions_warning" class="sanctions-warning">
         ⚠️ SANCTIONS ACTIVE: Protocol Yields Reduced by 40%
@@ -131,25 +131,25 @@ let state = {
         {
             id: "c_db_risk",
             condition: (protocols) => protocols.t_db && state.lob < 10000,
-            text: "LEGAL: Unshielded telemetry liquidation exposes us to FTC Section 5. Recommend immediate $10k lobbying allocation. The yield justifies the risk, provided we buy legislative gridlock.",
+            text: "When we sell your browsing history and device data to third-party buyers without telling you (this is called 'unshielded telemetry liquidation'), it violates FTC Section 5's prohibition on deceptive practices. It's extremely profitable—$200 per quarter from each user—but if regulators catch us, we could face significant fines. The math works: our profits still exceed potential legal costs as long as we spend $10k on lobbying to keep the regulators distracted.",
             triggered: false
         },
         {
             id: "c_hf_ftc",
             condition: (protocols) => protocols.t_hf,
-            text: "COMPLIANCE: CFPB is tracking 'Junk Fees'. Ensure final checkout disclosures remain in 6pt font, low contrast. Current yield outpaces the maximum statutory fine, making this a profitable baseline risk.",
+            text: "Consumer financial regulators are cracking down on surprise fees added at checkout (called 'junk fees' in consumer protection circles). As long as the maximum fine ($10k per violation) is less than our extra revenue from hidden charges, this remains a profitable risk. The key is keeping the fee language in 6pt font with low contrast—making it legally 'disclosed' while practically invisible to consumers.",
             triggered: false
         },
         {
             id: "c_st_risk",
             condition: (protocols) => protocols.t_st,
-            text: "RISK: Regulators are targeting dark pattern cancellation friction. Maintain current UI obfuscation. If fined, projected retention revenue still exceeds the penalty by a factor of 4.1.",
+            text: "Making subscription cancellation unnecessarily difficult—using confusing menus, multiple steps, and dead-end chatbots (this is called 'dark pattern cancellation friction')—increases retention by 27%. Regulators consider this illegal under consumer protection laws, but enforcement is slow. Our projections show we'll generate $10k more in lifetime customer value than any potential penalty.",
             triggered: false
         },
         {
             id: "c_aware_danger",
             condition: (protocols) => state.aware > 45 && state.lob === 0,
-            text: "URGENT: Public awareness is nearing 50% and PAC contributions are $0. We are operating without political capture. Fund Philanthropy for optics or Lobbying for gridlock immediately to prevent host intervention.",
+            text: "More people are noticing our extraction practices. With no political influence (PAC contributions at $0), we're vulnerable to public backlash. At 45% awareness, we need either 'optics' (philanthropy) or 'gridlock' (lobbying) before hitting the critical 50% threshold where regulators take serious action. Waiting risks triggering hearings that could force transparency laws.",
             triggered: false
         }
     ]
